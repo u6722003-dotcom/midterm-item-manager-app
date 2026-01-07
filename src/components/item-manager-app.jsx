@@ -1,5 +1,4 @@
 import "./item-manager-app.css"
-
 import { useState, useRef } from "react";
 
 import deleteLogo from '../assets/delete.svg';
@@ -21,7 +20,63 @@ function ItemManager () {
   // You must use this ref for the item name input
   const itemName = useRef(null);
 
+  // additional state (allowed)
+  const [category, setCategory] = useState("");
+  const [price, setPrice] = useState("");
+
   //TODO: Your code goes here
+
+  const getCategoryIcon = (cat) => {
+    if (cat === "Stationary") return stationaryLogo;
+    if (cat === "Kitchenware") return kitchenwareLogo;
+    if (cat === "Appliance") return applianceLogo;
+    return null;
+  };
+
+  const addItem = () => {
+    const name = itemName.current.value.trim();
+
+    if (name === "") {
+      setErrorMsg("Item name must not be empty");
+      return;
+    }
+
+    const duplicated = items.some(
+      i => i.name.toLowerCase() === name.toLowerCase()
+    );
+    if (duplicated) {
+      setErrorMsg("Item must not be duplicated");
+      return;
+    }
+
+    if (category === "") {
+      setErrorMsg("Please select a category");
+      return;
+    }
+
+    if (price < 0) {
+      setErrorMsg("Price must not be less than 0");
+      return;
+    }
+
+    const newItem = {
+      id: items.length + 1,
+      name,
+      category,
+      price
+    };
+
+    setItems([...items, newItem]);
+    setErrorMsg("");
+
+    itemName.current.value = "";
+    setCategory("");
+    setPrice("");
+  };
+
+  const deleteItem = (id) => {
+    setItems(items.filter(item => item.id !== id));
+  };
 
   /*
    * !!! IMPORTANT !!!
@@ -34,6 +89,7 @@ function ItemManager () {
       <div id="h1">
         Item Management
       </div>
+
       <div id="data-area">
         <table id="item-table" className="item-table">
           <thead>
@@ -45,21 +101,66 @@ function ItemManager () {
               <th id="col-item-action">Action</th>
             </tr>
           </thead>
+
           <tbody>
-            {/*
-              * TODO: Your code goes here
-              * !!! IMPORTANT !!!
-              * - All items must be listed here (above the form row).
-              * - Your input form must be implemented as the LAST row in this table.
-              */}
+            {items.map(item => (
+              <tr key={item.id}>
+                <td>{item.id}</td>
+                <td>{item.name}</td>
+                <td>
+                  <img src={getCategoryIcon(item.category)} alt={item.category} />
+                </td>
+                <td>{item.price}</td>
+                <td>
+                  <img
+                    src={deleteLogo}
+                    alt="delete"
+                    onClick={() => deleteItem(item.id)}
+                  />
+                </td>
+              </tr>
+            ))}
+
+            
+
+            {/* FORM ROW – LAST ROW */}
+            <tr>
+              <td></td>
+              <td>
+                <input type="text" ref={itemName} />
+              </td>
+              <td>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  <option value=""></option>
+                  <option value="Stationary">Stationary</option>
+                  <option value="Kitchenware">Kitchenware</option>
+                  <option value="Appliance">Appliance</option>
+                </select>
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                />
+              </td>
+              <td>
+                <button onClick={addItem}>Add Item</button>
+              </td>
+            </tr>
+
           </tbody>
         </table>
       </div>
+
       <div id="error-message">
-         {/* You MUST display the errorMsg state here. */}
+        {errorMsg}
       </div>
     </>
   );
 }
 
-export default ItemManager
+export default ItemManager;

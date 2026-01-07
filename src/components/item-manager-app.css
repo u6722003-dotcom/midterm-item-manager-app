@@ -7,6 +7,7 @@
 .item-table {
   border-collapse: collapse;
   text-align: left;
+  width: 100%;
 }
 
 .item-table th,
@@ -18,4 +19,15 @@
 #h1 {
   font-size: 1.25rem;
   font-weight: 600;
+}
+
+/* Error message */
+#error-message {
+  color: red;
+  margin-top: 8px;
+}
+
+/* Full width container */
+#data-area {
+  width: 100%;
 }
